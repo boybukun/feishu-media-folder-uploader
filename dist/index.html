@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>素材批量上传</title>
+    <script type="module" crossorigin src="./assets/index-D4g4IgcA.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B44tIc3O.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <div class="masthead-text">
+          <p class="context-label">当前表格</p>
+          <h1 id="context">正在读取当前表格…</h1>
+        </div>
+        <button id="refresh" type="button" class="icon-button" title="刷新表格" aria-label="刷新表格" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 11a8 8 0 1 0-1.8 6.4M20 5v6h-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </header>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <div id="controls" hidden>
+        <section class="source-section" aria-label="本地素材">
+          <input id="folder" type="file" webkitdirectory multiple hidden>
+          <div id="drop-zone" class="folder-drop" role="group" aria-label="拖放本地文件夹">
+            <span class="folder-emblem" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="folder-copy">
+              <strong id="folder-name">选择素材文件夹</strong>
+              <span id="folder-meta" role="status">可拖入文件夹 · 支持图片和视频</span>
+            </span>
+            <button id="pick" type="button" class="folder-action">浏览文件夹</button>
+          </div>
+          <p id="folder-warning" class="inline-error" role="status" hidden></p>
+        </section>
+        <section class="panel setup" aria-labelledby="target-title">
+          <h2 id="target-title">写入设置</h2>
+          <div class="config-grid">
+            <div class="config-line">
+              <label for="field">附件字段</label>
+              <select id="field" aria-describedby="field-warning"></select>
+            </div>
+            <div class="config-line">
+              <label for="write-mode">写入方式</label>
+              <select id="write-mode" aria-describedby="write-mode-hint">
+                <option value="append">追加到原有素材</option>
+                <option value="replace">清空并替换</option>
+              </select>
+            </div>
+            <div class="config-line">
+              <label for="sort">素材顺序</label>
+              <select id="sort">
+                <option value="name">名称（自然顺序）</option>
+                <option value="name-desc">名称（倒序）</option>
+                <option value="oldest">修改时间（从早到晚）</option>
+                <option value="newest">修改时间（从晚到早）</option>
+              </select>
+            </div>
+            <div class="config-line">
+              <span id="start-caption">起始行</span>
+              <div class="start-controls" role="group" aria-labelledby="start-caption">
+                <span class="row-selection" id="start-label">第 1 行</span>
+                <button class="text-button" id="use-selection" type="button">使用选中行</button>
+              </div>
+              <button class="text-button first-row" id="use-first" type="button" hidden>回到首行</button>
+            </div>
+          </div>
+          <p class="inline-error" id="field-warning" role="status" hidden></p>
+          <p id="write-mode-hint" class="inline-error" hidden>新素材上传成功后，将替换目标单元格中的原有附件。</p>
+        </section>
+        <section id="preview" class="panel preview" aria-labelledby="preview-title" hidden>
+          <div class="section-head">
+            <h2 id="preview-title">写入预览</h2>
+            <span id="summary" class="muted"></span>
+          </div>
+          <p id="preview-empty" class="muted hint" hidden>未找到可上传的图片或视频。</p>
+          <div id="preview-table" class="preview-table" hidden>
+            <div class="preview-columns" aria-hidden="true"><span>目标行</span><span>素材名称</span><span>文件数</span></div>
+            <div id="preview-list"></div>
+          </div>
+          <button id="more" type="button" class="text-button more" hidden>显示更多</button>
+          <p id="preview-note" class="muted hint" hidden></p>
+          <p id="preview-error" class="inline-error" role="status" hidden></p>
+        </section>
+      </div>
+      <footer id="actions" class="actions" hidden>
+        <dl id="preview-meta" class="estimate-overview" aria-live="polite" hidden>
+          <div><dt>素材大小</dt><dd id="preview-size"></dd></div>
+          <div><dt>预计用时</dt><dd id="preview-time"></dd></div>
+        </dl>
+        <div id="progress-block" class="progress-block" hidden>
+          <div class="progress-head">
+            <span id="progress-label"></span>
+            <strong id="percent"></strong>
+          </div>
+          <progress id="progress" max="100" value="0" aria-labelledby="progress-label"></progress>
+          <p id="counts" class="muted"></p>
+          <p id="progress-time" class="time-estimate" hidden></p>
+        </div>
+        <p id="outcome" class="outcome" role="status" hidden></p>
+        <div class="action-line">
+          <button id="reset" class="secondary" type="button" hidden>开始新任务</button>
+          <button id="start" class="primary" type="button" disabled>开始上传</button>
+        </div>
+      </footer>
+    </main>
+    <dialog id="replace-dialog" class="confirm-dialog" aria-labelledby="replace-title"
+      aria-describedby="replace-target replace-detail">
+      <form method="dialog">
+        <h2 id="replace-title">确认替换原有附件</h2>
+        <p id="replace-target"></p>
+        <p id="replace-detail" class="muted hint">新文件全部上传成功后，会移除这些单元格中的旧附件，并写入新素材。</p>
+        <div class="action-line">
+          <button class="secondary" value="cancel" autofocus>取消</button>
+          <button class="primary replace-action" value="replace">确认并上传</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

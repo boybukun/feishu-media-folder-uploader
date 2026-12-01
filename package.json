@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "output": "dist",
   "scripts": {
     "dev": "vite --host localhost --port 5173 --strictPort",
     "build": "vite build --base ./",
